@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+mangum
+motor
+python-jose[cryptography]
+boto3
+pydantic
+pytest

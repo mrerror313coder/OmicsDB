@@ -1,0 +1,20 @@
+service: adbms-serverless
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: ${env:AWS_REGION, 'us-east-1'}
+  environment:
+    MONGODB_URI: ${env:MONGODB_URI}
+
+functions:
+  api:
+    handler: backend.app.main.handler
+    events:
+      - httpApi: '*'
+
+plugins:
+  - serverless-python-requirements
+
+package:
+  individually: true
