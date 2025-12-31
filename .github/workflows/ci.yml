@@ -24,7 +24,7 @@ jobs:
 
       - name: Run backend tests
         run: |
-          pytest -q || true
+          pytest -q
 
       - name: Setup Node
         uses: actions/setup-node@v3

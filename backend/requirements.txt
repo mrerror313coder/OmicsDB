@@ -6,3 +6,5 @@ python-jose[cryptography]
 boto3
 pydantic
 pytest
+passlib[bcrypt]
+httpx
