@@ -18,11 +18,19 @@ This repository is a scaffold for the ADBMS project using free/dev-friendly opti
    - Create `.env` based on `.env.example` and set MONGODB_URI for local/Atlas
    - Start the app:
      uvicorn backend.app.main:app --reload --port 8000
+   - Or use serverless offline for lambda-like behavior:
+     npm i -g serverless
+     cd backend
+     serverless offline start
 
 2. Frontend
    - cd frontend
    - npm install
+   - Set local env if needed: create `.env` from `.env.example` and set `VITE_API_URL` to `http://localhost:8000` if you want explicit base
    - npm run dev
+
+3. Usage
+   - Visit the frontend (Vite dev URL, usually http://localhost:5173). Sign up, login, and manage datasets.
 
 ## Notes
 - This scaffold contains placeholders for Cognito integration and Serverless config.
