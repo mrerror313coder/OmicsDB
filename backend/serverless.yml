@@ -15,6 +15,11 @@ functions:
 
 plugins:
   - serverless-python-requirements
+  - serverless-offline
+
+custom:
+  pythonRequirements:
+    dockerizePip: non-linux
 
 package:
   individually: true

@@ -58,3 +58,77 @@ async def get_user_by_id(user_id: str):
             if str(u.get("_id")) == str(user_id) or u.get("id") == user_id:
                 return u
     return None
+
+
+# Dataset helpers
+async def create_dataset(owner_email: str, data: dict):
+    coll = get_user_collection()
+    dataset = {"owner": owner_email, **data}
+    if coll:
+        result = await coll.database.get_collection("datasets").insert_one(dataset)
+        dataset["_id"] = result.inserted_id
+        return dataset
+    async with _in_memory_lock:
+        datasets = _in_memory_users.setdefault("__datasets__", [])
+        dataset["_id"] = len(datasets) + 1
+        datasets.append(dataset)
+        return dataset
+
+
+async def list_datasets(owner_email: str):
+    coll = get_user_collection()
+    if coll:
+        cursor = coll.database.get_collection("datasets").find({"owner": owner_email})
+        return [d async for d in cursor]
+    async with _in_memory_lock:
+        datasets = _in_memory_users.get("__datasets__", [])
+        return [d for d in datasets if d.get("owner") == owner_email]
+
+
+async def get_dataset_by_id(ds_id: str, owner_email: str):
+    coll = get_user_collection()
+    if coll:
+        from bson import ObjectId
+
+        doc = await coll.database.get_collection("datasets").find_one({"_id": ObjectId(ds_id), "owner": owner_email})
+        return doc
+    async with _in_memory_lock:
+        datasets = _in_memory_users.get("__datasets__", [])
+        for d in datasets:
+            if str(d.get("_id")) == str(ds_id) and d.get("owner") == owner_email:
+                return d
+    return None
+
+
+async def update_dataset(ds_id: str, owner_email: str, new_data: dict):
+    coll = get_user_collection()
+    if coll:
+        from bson import ObjectId
+
+        res = await coll.database.get_collection("datasets").update_one({"_id": ObjectId(ds_id), "owner": owner_email}, {"$set": new_data})
+        if res.modified_count:
+            return await get_dataset_by_id(ds_id, owner_email)
+        return None
+    async with _in_memory_lock:
+        datasets = _in_memory_users.get("__datasets__", [])
+        for i, d in enumerate(datasets):
+            if str(d.get("_id")) == str(ds_id) and d.get("owner") == owner_email:
+                datasets[i].update(new_data)
+                return datasets[i]
+    return None
+
+
+async def delete_dataset(ds_id: str, owner_email: str):
+    coll = get_user_collection()
+    if coll:
+        from bson import ObjectId
+
+        res = await coll.database.get_collection("datasets").delete_one({"_id": ObjectId(ds_id), "owner": owner_email})
+        return res.deleted_count > 0
+    async with _in_memory_lock:
+        datasets = _in_memory_users.get("__datasets__", [])
+        for i, d in enumerate(datasets):
+            if str(d.get("_id")) == str(ds_id) and d.get("owner") == owner_email:
+                datasets.pop(i)
+                return True
+    return False
