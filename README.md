@@ -33,7 +33,51 @@ OmicsDB is a hybrid data platform designed to bridge external genomic data sourc
    docker compose up --build
    ```
 
-5. Run ETL (example):
+### Docker troubleshooting & verification (Windows)
+If `docker` is not recognized or services fail to come up, follow these steps:
+
+1. Check Docker installation
+   - Run `docker --version` and `docker compose version`. Install Docker Desktop (Windows) if missing.
+   - If using WSL2 backend, ensure WSL2 is installed and running (https://docs.docker.com/desktop/windows/wsl/).
+
+2. Start the Compose stack
+   ```powershell
+   docker compose up --build -d
+   docker compose ps
+   docker compose logs -f backend
+   ```
+
+3. Verify services
+   - Backend health: `curl http://localhost:8000/health` (should return `{ "status": "ok" }`).
+   - MongoDB: connect with `mongosh mongodb://localhost:27017` or check logs: `docker compose logs mongo`.
+   - Postgres: `psql postgresql://postgres:postgres@localhost:5432/omicsdb` or check logs: `docker compose logs postgres`.
+   - Neo4j: open http://localhost:7474 in your browser (default user `neo4j`, password `pass`).
+
+4. Common issues
+   - "docker not recognized": Docker Desktop not installed or PATH not set.
+   - "port already in use": stop conflicting service or change port mapping in `docker-compose.yml`.
+   - Containers crash on start: check `docker compose logs <service>` for stack traces.
+
+5. Running ETL & Streamlit
+   - Run ETL once: `python backend/scripts/etl.py --run-once` (when Postgres & Mongo are up).
+   - Open Streamlit UI: http://localhost:8501 (if using the provided service).
+
+6. Setting secrets
+   - Use a `.env` file at repo root with variables from `.env.example`, or export env vars in PowerShell:
+     ```powershell
+     $env:ALPHAGENOME_API_KEY = "<your-key>"
+     docker compose up --build
+     ```
+
+7. Quick readiness & ETL helper (Windows PowerShell)
+   - Run the helper script to start services, wait for the backend health endpoint, and optionally run ETL:
+     ```powershell
+     .\scripts\check_and_run.ps1           # start services and wait for backend
+     .\scripts\check_and_run.ps1 -RunEtl   # also run ETL once inside backend container
+     ```
+   - The script performs basic checks and prints service logs if a service fails to become healthy.
+
+8. Run ETL manually (example):
    ```bash
    python backend/scripts/etl.py --run-once
    ```
