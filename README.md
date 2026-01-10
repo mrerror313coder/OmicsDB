@@ -1,38 +1,63 @@
-# ADBMS Project (FastAPI + React)
+# OmicsDB — Cloud-Integrated Genomic Data Warehouse & ETL Analytics Engine
 
-This repository is a scaffold for the ADBMS project using free/dev-friendly options by default:
+OmicsDB is a hybrid data platform designed to bridge external genomic data sources (via the AlphaGenome API) and local analytical environments. It automates acquisition, staging, ETL processing, and presentation of genomic sequences and metadata.
 
-- Backend: FastAPI (Python)
-- Frontend: React (Vite)
-- Database: MongoDB Atlas (M0 free tier) or local MongoDB for development
-- Auth: JWT-based auth using MongoDB users
-- Deployment: Docker for local development; CI builds only
+## Project goals
+- Real-time acquisition from AlphaGenome API
+- Live cloud storage of raw JSON logs in MongoDB Atlas
+- Automated ETL pipeline to transform and load cleaned records into PostgreSQL
+- Graph-based relationship mapping using Neo4j
+- Simple Streamlit UI for search and visualization
 
-## Quick start (local dev)
+## Getting started (local dev)
+1. Create a Python venv and install backend dependencies:
+   ```bash
+   python -m venv .venv
+   .\.venv\Scripts\activate
+   pip install -r backend/requirements.txt
+   ```
+2. Create `.env` from `.env.example` and set:
+   - `MONGODB_URI` — MongoDB connection string
+   - `POSTGRES_URI` — PostgreSQL connection string
+   - `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` — Neo4j credentials
+   - `ALPHAGENOME_API_KEY` — AlphaGenome API key
+   - `JWT_SECRET` — secret for signing JWTs
 
-1. Backend
-   - Create a Python venv and install dependencies:
-     python -m venv .venv
-     .\.venv\Scripts\activate
-     pip install -r backend/requirements.txt
-   - Create `.env` based on `.env.example` and set MONGODB_URI for local/Atlas
-   - Start the app:
-     uvicorn backend.app.main:app --reload --port 8000
+3. Start the FastAPI backend:
+   ```bash
+   uvicorn backend.app.main:app --reload --port 8000
+   ```
 
+4. Run ETL (example):
+   ```bash
+   python backend/scripts/etl.py --run-once
+   ```
 
-2. Frontend
-   - cd frontend
-   - npm install
-   - Set local env if needed: create `.env` from `.env.example` and set `VITE_API_URL` to `http://localhost:8000` if you want explicit base
-   - npm run dev
+5. Run the Streamlit UI (optional):
+   ```bash
+   pip install streamlit
+   streamlit run streamlit_app/app.py
+   ```
 
-3. Usage
-   - Visit the frontend (Vite dev URL, usually http://localhost:5173). Sign up, login, and manage datasets.
+## Architecture
+Phase 1: Ingestion — API client fetches raw gene/protein records from AlphaGenome and saves raw logs to MongoDB.
+Phase 2: Staging — MongoDB acts as a scalable data lake for raw, unprocessed logs.
+Phase 3: Processing — ETL scripts extract, validate and transform raw documents, then load to PostgreSQL. They also push relationship edges to Neo4j.
+Phase 4: Presentation — Streamlit UI provides search, charts, and network graphs of gene relationships.
 
-## Notes
-- This scaffold is configured for local Docker/uvicorn development and uses MongoDB + Alphagenome API.
-- The initial commit is local. I can create the GitHub repo and push if you provide repo name and token or run `gh repo create` locally.
+## Tools & Technologies
+- Python 3.9+
+- AlphaGenome API / NCBI (data source)
+- MongoDB Atlas (NoSQL Live Server)
+- PostgreSQL (analytical DB)
+- Neo4j (graph relationships)
+- Pandas for transformation
+- Streamlit for the UI
+
+## Development notes
+- The repository is intentionally minimalistic: non-related cloud provider artifacts (AWS/Serverless, GitHub Pages) have been removed.
+- See `backend/scripts/etl.py` for the ETL flow and `backend/app/alphagenome.py` for the API client.
 
 ---
 
-Refer to the `infrastructure/README.md` for deployment steps and cost-control practices.
+If you'd like, I can scaffold the PostgreSQL schema and seed scripts next.

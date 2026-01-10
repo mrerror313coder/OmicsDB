@@ -37,9 +37,10 @@ async def health():
 
 
 # Mount routers
-from .routers import auth, datasets  # noqa: E402
+from .routers import auth, datasets, alphagenome  # noqa: E402
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(datasets.router, prefix="/datasets", tags=["datasets"])
+app.include_router(alphagenome.router, prefix="/alphagenome", tags=["alphagenome"])
 
 

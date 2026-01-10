@@ -7,3 +7,9 @@ pytest
 pytest-asyncio
 passlib[bcrypt]
 httpx
+pymongo
+psycopg2-binary
+pandas
+neo4j
+streamlit
+requests

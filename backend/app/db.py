@@ -140,3 +140,52 @@ async def delete_dataset(ds_id: str, owner_email: str):
                 datasets.pop(i)
                 return True
     return False
+
+
+# Raw API log helpers (for OmicsDB ingestion)
+async def insert_raw_log(source: str, query: str, payload: dict, meta: dict = None):
+    """Insert a raw API response log into MongoDB (collection: raw_logs). Returns the inserted id."""
+    coll = get_user_collection()
+    log_doc = {
+        "source": source,
+        "query": query,
+        "payload": payload,
+        "meta": meta or {},
+    }
+    if coll:
+        res = await coll.database.get_collection("raw_logs").insert_one(log_doc)
+        return res.inserted_id
+    # in-memory fallback
+    async with _in_memory_lock:
+        logs = _in_memory_users.setdefault("__raw_logs__", [])
+        log_doc["_id"] = len(logs) + 1
+        logs.append(log_doc)
+        return log_doc["_id"]
+
+
+async def get_unprocessed_raw_logs(limit: int = 100):
+    """Yield up to `limit` raw logs that are unprocessed (no 'processed' flag).
+    Returns a list of documents."""
+    coll = get_user_collection()
+    if coll:
+        cursor = coll.database.get_collection("raw_logs").find({"processed": {"$ne": True}}).limit(limit)
+        return [d async for d in cursor]
+    async with _in_memory_lock:
+        logs = _in_memory_users.get("__raw_logs__", [])
+        return [l for l in logs if not l.get("processed")]
+
+
+async def mark_raw_log_processed(raw_id, processed_meta: dict = None):
+    """Mark the raw log document as processed and attach meta info."""
+    coll = get_user_collection()
+    if coll:
+        from bson import ObjectId
+        return await coll.database.get_collection("raw_logs").update_one({"_id": raw_id}, {"$set": {"processed": True, "processed_meta": processed_meta or {}}})
+    async with _in_memory_lock:
+        logs = _in_memory_users.get("__raw_logs__", [])
+        for l in logs:
+            if str(l.get("_id")) == str(raw_id):
+                l["processed"] = True
+                l["processed_meta"] = processed_meta or {}
+                return True
+    return False
