@@ -21,4 +21,4 @@ Create `.env` from `.env.example` to set `VITE_API_URL` if you want to override 
 
 CI / Deploy
 
-- The frontend is built in CI and (optionally) deployed to GitHub Pages via the `deploy.yml` workflow; ensure `GITHUB_TOKEN` is available in Actions.
+- The frontend is built in CI. Deploy using your preferred static hosting provider (Netlify, Vercel, or any static host).
