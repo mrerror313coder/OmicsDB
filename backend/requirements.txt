@@ -13,3 +13,5 @@ pandas
 neo4j
 streamlit
 requests
+alembic
+sqlalchemy
