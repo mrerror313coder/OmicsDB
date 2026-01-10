@@ -28,7 +28,12 @@ OmicsDB is a hybrid data platform designed to bridge external genomic data sourc
    uvicorn backend.app.main:app --reload --port 8000
    ```
 
-4. Run ETL (example):
+4. Run with Docker Compose (recommended for full stack locally):
+   ```bash
+   docker compose up --build
+   ```
+
+5. Run ETL (example):
    ```bash
    python backend/scripts/etl.py --run-once
    ```

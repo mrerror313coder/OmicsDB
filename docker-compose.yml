@@ -1,20 +1,69 @@
 version: '3.8'
 services:
+  mongo:
+    image: mongo:6.0
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: omicsdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+
+  neo4j:
+    image: neo4j:5
+    restart: unless-stopped
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: "neo4j/pass"
+    volumes:
+      - neo4j-data:/data
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    depends_on:
+      - mongo
+      - postgres
+      - neo4j
     ports:
       - "8000:8000"
     environment:
-      - MONGODB_URI=${MONGODB_URI}
+      - MONGODB_URI=mongodb://mongo:27017/omicsdb
+      - POSTGRES_URI=postgresql://postgres:postgres@postgres:5432/omicsdb
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=pass
+      - ALPHAGENOME_API_URL=${ALPHAGENOME_API_URL}
+      - ALPHAGENOME_API_KEY=${ALPHAGENOME_API_KEY}
+      - ALPHAGENOME_AUTH_METHOD=${ALPHAGENOME_AUTH_METHOD}
       - JWT_SECRET=${JWT_SECRET}
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+  streamlit:
+    image: python:3.11-slim
+    depends_on:
+      - backend
     ports:
-      - "5173:5173"
-    environment:
-      - VITE_API_URL=http://localhost:8000
+      - "8501:8501"
+    working_dir: /app
+    volumes:
+      - ./streamlit_app:/app
+    command: bash -lc "pip install -r backend/requirements.txt && pip install streamlit && streamlit run app.py --server.port 8501 --server.address 0.0.0.0"
+
+volumes:
+  mongo-data:
+  pg-data:
+  neo4j-data:
