@@ -6,7 +6,9 @@ from typing import Optional
 from ..core import security
 from .. import db
 
+
 router = APIRouter()
+
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -36,7 +38,11 @@ async def signup(payload: SignupIn):
         "full_name": payload.full_name,
     }
     created = await db.create_user(user_doc)
-    return {"id": str(created.get("_id", created.get("email"))), "email": created["email"], "full_name": created.get("full_name")}
+    return {
+        "id": str(created.get("_id", created.get("email"))),
+        "email": created["email"],
+        "full_name": created.get("full_name"),
+    }
 
 
 @router.post("/login")
@@ -48,7 +54,9 @@ async def login(payload: LoginIn):
     if not security.verify_password(payload.password, user.get("password")):
         raise HTTPException(status_code=400, detail="Invalid credentials")
 
-    access_token = security.create_access_token({"sub": user.get("email"), "id": str(user.get("_id", user.get("email")))})
+    access_token = security.create_access_token(
+        {"sub": user.get("email"), "id": str(user.get("_id", user.get("email")))}
+    )
     return {"access_token": access_token, "token_type": "bearer"}
 
 
@@ -64,6 +72,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     return user
+
 
 
 @router.get("/me")

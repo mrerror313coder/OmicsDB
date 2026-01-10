@@ -1,10 +1,9 @@
 fastapi
 uvicorn[standard]
-mangum
 motor
-python-jose[cryptography]
-boto3
+PyJWT[crypto]
 pydantic
 pytest
+pytest-asyncio
 passlib[bcrypt]
 httpx

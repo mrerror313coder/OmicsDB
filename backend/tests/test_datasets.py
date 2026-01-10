@@ -6,7 +6,9 @@ from backend.app.main import app
 
 @pytest.mark.asyncio
 async def test_dataset_crud():
-    async with AsyncClient(app=app, base_url="http://test") as ac:
+    import httpx
+    transport = httpx.ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as ac:
         # ensure user
         r = await ac.post("/auth/signup", json={"email": "dsuser@example.com", "password": "secret"})
         assert r.status_code == 200

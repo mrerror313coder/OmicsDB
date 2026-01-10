@@ -1,12 +1,12 @@
-# ADBMS Project (Serverless + FastAPI + React)
+# ADBMS Project (FastAPI + React)
 
 This repository is a scaffold for the ADBMS project using free/dev-friendly options by default:
 
-- Backend: FastAPI (Python) + Mangum for AWS Lambda
+- Backend: FastAPI (Python)
 - Frontend: React (Vite)
 - Database: MongoDB Atlas (M0 free tier) or local MongoDB for development
-- Auth: Amazon Cognito (free tier for development)
-- Deployment: Serverless (AWS Lambda + API Gateway) with GitHub Actions for CI
+- Auth: JWT-based auth using MongoDB users
+- Deployment: Docker for local development; CI builds only
 
 ## Quick start (local dev)
 
@@ -18,10 +18,7 @@ This repository is a scaffold for the ADBMS project using free/dev-friendly opti
    - Create `.env` based on `.env.example` and set MONGODB_URI for local/Atlas
    - Start the app:
      uvicorn backend.app.main:app --reload --port 8000
-   - Or use serverless offline for lambda-like behavior:
-     npm i -g serverless
-     cd backend
-     serverless offline start
+
 
 2. Frontend
    - cd frontend
@@ -33,7 +30,7 @@ This repository is a scaffold for the ADBMS project using free/dev-friendly opti
    - Visit the frontend (Vite dev URL, usually http://localhost:5173). Sign up, login, and manage datasets.
 
 ## Notes
-- This scaffold contains placeholders for Cognito integration and Serverless config.
+- This scaffold is configured for local Docker/uvicorn development and uses MongoDB + Alphagenome API.
 - The initial commit is local. I can create the GitHub repo and push if you provide repo name and token or run `gh repo create` locally.
 
 ---

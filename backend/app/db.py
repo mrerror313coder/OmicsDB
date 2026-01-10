@@ -90,7 +90,11 @@ async def get_dataset_by_id(ds_id: str, owner_email: str):
     if coll:
         from bson import ObjectId
 
-        doc = await coll.database.get_collection("datasets").find_one({"_id": ObjectId(ds_id), "owner": owner_email})
+        collection = coll.database.get_collection("datasets")
+        doc = await collection.find_one({
+            "_id": ObjectId(ds_id),
+            "owner": owner_email,
+        })
         return doc
     async with _in_memory_lock:
         datasets = _in_memory_users.get("__datasets__", [])
@@ -105,7 +109,11 @@ async def update_dataset(ds_id: str, owner_email: str, new_data: dict):
     if coll:
         from bson import ObjectId
 
-        res = await coll.database.get_collection("datasets").update_one({"_id": ObjectId(ds_id), "owner": owner_email}, {"$set": new_data})
+        collection = coll.database.get_collection("datasets")
+        res = await collection.update_one(
+            {"_id": ObjectId(ds_id), "owner": owner_email},
+            {"$set": new_data},
+        )
         if res.modified_count:
             return await get_dataset_by_id(ds_id, owner_email)
         return None
