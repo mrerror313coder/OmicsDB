@@ -16,7 +16,9 @@ Parameters:
 param(
     [int]$TimeoutSeconds = 300,
     [int]$WaitIntervalSeconds = 5,
-    [switch]$RunEtl
+    [switch]$RunEtl,
+    [switch]$RunMigrations,
+    [switch]$Seed
 )
 
 function Fail([string]$msg, [int]$code = 1) {
@@ -64,6 +66,26 @@ if (-not $healthy) {
 }
 
 Write-Host "Backend is healthy."
+
+if ($RunMigrations) {
+    Write-Host "Running database migrations inside the backend container..."
+    $migrateCmd = "python backend/scripts/run_migrations.py"
+    docker compose exec -T backend bash -lc $migrateCmd
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Migrations failed inside backend container." 6
+    }
+    Write-Host "Migrations applied successfully."
+}
+
+if ($Seed) {
+    Write-Host "Seeding the database inside the backend container..."
+    $seedCmd = "python backend/scripts/seed_db.py"
+    docker compose exec -T backend bash -lc $seedCmd
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Seeding failed inside backend container." 7
+    }
+    Write-Host "Seeding completed."
+}
 
 if ($RunEtl) {
     Write-Host "Running ETL once inside the backend container..."
