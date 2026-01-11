@@ -62,12 +62,23 @@ If `docker` is not recognized or services fail to come up, follow these steps:
    - Run ETL once: `python backend/scripts/etl.py --run-once` (when Postgres & Mongo are up).
    - Open Streamlit UI: http://localhost:8501 (if using the provided service).
 
-6. Setting secrets
-   - Use a `.env` file at repo root with variables from `.env.example`, or export env vars in PowerShell:
-     ```powershell
-     $env:ALPHAGENOME_API_KEY = "<your-key>"
-     docker compose up --build
+6. Migrations & seeding
+   - Apply DB migrations and seed sample data (convenience wrapper):
+     ```bash
+     python backend/scripts/setup_db.py
      ```
+   - Or run steps separately:
+     ```bash
+     python backend/scripts/run_migrations.py
+     python backend/scripts/seed_db.py
+     ```
+
+   - Troubleshooting tips:
+     - Ensure `POSTGRES_URI` is set (see `.env.example`).
+     - If you use Docker Compose, you can run the readiness script to apply migrations and seed inside the backend container:
+       ```powershell
+       .\scripts\check_and_run.ps1 -RunMigrations -Seed
+       ```
 
 7. Quick readiness & ETL helper (Windows PowerShell)
    - Run the helper script to start services, wait for the backend health endpoint, and optionally run ETL:
