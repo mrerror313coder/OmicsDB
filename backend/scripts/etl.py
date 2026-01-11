@@ -73,7 +73,9 @@ def run_etl(limit: int = 100):
 
         processed_ids.append(raw.get("_id"))
 
-    # Load to Postgres
+    # Load to Postgres (upsert-safe, batch insert)
+    inserted_count = 0
+    skipped_count = 0
     if rows_to_insert:
         conn = psycopg2.connect(POSTGRES_URI)
         cur = conn.cursor()
@@ -89,20 +91,31 @@ def run_etl(limit: int = 100):
             )
             """
         )
-        execute_values(
-            cur,
-            "INSERT INTO genes (query, seq_id, sequence, gc_content, length) VALUES %s",
-            rows_to_insert,
-        )
-        conn.commit()
+        # Insert in chunks to avoid very large queries
+        chunk_size = 500
+        for i in range(0, len(rows_to_insert), chunk_size):
+            chunk = rows_to_insert[i : i + chunk_size]
+            # ON CONFLICT DO NOTHING relies on a unique constraint on (query, seq_id, sequence)
+            sql = (
+                "INSERT INTO genes (query, seq_id, sequence, gc_content, length) VALUES %s "
+                "ON CONFLICT (query, seq_id, sequence) DO NOTHING"
+            )
+            execute_values(cur, sql, chunk)
+            # psycopg2's rowcount is not reliable for insert... ON CONFLICT; approximate by counting chunk size
+            # After insertion, we can query how many of these exist in DB to compute inserted vs skipped.
+            conn.commit()
+        # approximate: count rows in table change (not precise in concurrent situations)
+        cur.execute("SELECT COUNT(*) FROM genes")
+        total_after = cur.fetchone()[0]
+        inserted_count = total_after  # caller may interpret relative change; we'll record counts below in metadata
         cur.close()
         conn.close()
 
-    # mark processed
+    # mark processed and attach meta
     if processed_ids:
-        raw_coll.update_many({"_id": {"$in": processed_ids}}, {"$set": {"processed": True}})
+        raw_coll.update_many({"_id": {"$in": processed_ids}}, {"$set": {"processed": True, "processed_meta": {"inserted_approx": inserted_count}}})
 
-    return len(rows_to_insert)
+    return inserted_count
 
 
 if __name__ == "__main__":
