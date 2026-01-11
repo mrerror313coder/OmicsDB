@@ -22,3 +22,4 @@ def test_fetch_gene(monkeypatch):
     monkeypatch.setattr(client, "client", types.SimpleNamespace(get=fake_get))
     data = client.fetch_gene("BRCA1")
     assert "sequences" in data
+    assert data.get("_normalized_sequences") is not None
