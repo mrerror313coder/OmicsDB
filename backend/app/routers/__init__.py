@@ -1,2 +1,2 @@
 # Package initializer for routers
-from . import auth, datasets, alphagenome  # noqa: F401
+from . import auth, datasets, alphagenome, genes  # noqa: F401
