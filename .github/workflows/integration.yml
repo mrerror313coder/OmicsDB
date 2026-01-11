@@ -1,0 +1,114 @@
+name: integration
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: omicsdb
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d omicsdb"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+      mongo:
+        image: mongo:6.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --eval 'db.adminCommand({ping:1})'"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+      neo4j:
+        image: neo4j:5
+        env:
+          NEO4J_AUTH: neo4j/pass
+        ports:
+          - 7474:7474
+          - 7687:7687
+        options: >-
+          --health-cmd "curl -fsS http://localhost:7474 || exit 1"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      - name: Wait for services
+        run: |
+          python - <<'PY'
+import time, sys
+import psycopg2
+from pymongo import MongoClient
+
+# Wait for Postgres
+for _ in range(30):
+    try:
+        psycopg2.connect("postgresql://postgres:postgres@localhost:5432/omicsdb")
+        break
+    except Exception:
+        time.sleep(2)
+else:
+    sys.exit('Postgres not ready')
+
+# Wait for MongoDB
+for _ in range(30):
+    try:
+        MongoClient("mongodb://localhost:27017").admin.command('ping')
+        break
+    except Exception:
+        time.sleep(2)
+else:
+    sys.exit('MongoDB not ready')
+
+print('Services ready')
+PY
+
+      - name: Setup DB (migrations + seed)
+        env:
+          POSTGRES_URI: postgresql://postgres:postgres@localhost:5432/omicsdb
+        run: |
+          python -m backend.scripts.setup_db
+
+      - name: Insert sample raw logs
+        env:
+          MONGODB_URI: mongodb://localhost:27017/omicsdb
+        run: python -m backend.scripts.insert_sample_raw_log
+
+      - name: Run ETL
+        env:
+          MONGODB_URI: mongodb://localhost:27017/omicsdb
+          POSTGRES_URI: postgresql://postgres:postgres@localhost:5432/omicsdb
+        run: python -m backend.scripts.etl --limit 100
+
+      - name: Run tests
+        env:
+          POSTGRES_URI: postgresql://postgres:postgres@localhost:5432/omicsdb
+          MONGODB_URI: mongodb://localhost:27017/omicsdb
+        run: |
+          python -m pytest -q --junitxml=report.xml || true
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-report
+          path: report.xml

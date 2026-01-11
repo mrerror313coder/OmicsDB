@@ -1,5 +1,10 @@
 # OmicsDB — Cloud-Integrated Genomic Data Warehouse & ETL Analytics Engine
 
+[![integration](https://github.com/<OWNER>/<REPO>/actions/workflows/integration.yml/badge.svg)](https://github.com/<OWNER>/<REPO>/actions/workflows/integration.yml)
+
+> Continuous Integration: runs migrations, seeds DB, inserts sample logs, runs ETL, and executes the test suite.
+
+
 OmicsDB is a hybrid data platform designed to bridge external genomic data sources (via the AlphaGenome API) and local analytical environments. It automates acquisition, staging, ETL processing, and presentation of genomic sequences and metadata.
 
 ## Project goals
