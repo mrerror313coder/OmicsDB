@@ -1,11 +1,10 @@
-"""add unique constraint on genes
+﻿"""add unique constraint on genes
 
 Revision ID: 0002_add_unique_constraint_genes
 Revises: 0001_create_genes_table
 Create Date: 2026-01-11 00:00:00.000000
 """
 from alembic import op
-import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '0002_add_unique_constraint_genes'
@@ -20,4 +19,5 @@ def upgrade():
 
 
 def downgrade():
-    op.drop_index('ux_genes_query_seqid_sequence', table_name='genes' )
+    op.drop_index('ux_genes_query_seqid_sequence', table_name='genes')
+
