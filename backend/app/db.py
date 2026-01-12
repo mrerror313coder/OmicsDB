@@ -179,12 +179,21 @@ async def mark_raw_log_processed(raw_id, processed_meta: dict = None):
     coll = get_user_collection()
     if coll:
         from bson import ObjectId
+
+        # allow raw_id as string or ObjectId
+        query_id = raw_id
+        try:
+            query_id = ObjectId(raw_id)
+        except Exception:
+            pass
+
         collection = coll.database.get_collection("raw_logs")
         res = await collection.update_one(
-            {"_id": raw_id},
+            {"_id": query_id},
             {"$set": {"processed": True, "processed_meta": processed_meta or {}}},
         )
         return res.modified_count > 0
+
     async with _in_memory_lock:
         logs = _in_memory_users.get("__raw_logs__", [])
         for log in logs:
