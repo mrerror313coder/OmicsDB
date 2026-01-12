@@ -1,5 +1,4 @@
-import pytest
-import httpx
+﻿import httpx
 from backend.app import alphagenome
 
 
@@ -81,3 +80,4 @@ def test_retries_and_backoff(monkeypatch):
     res = client.fetch_gene("X")
     assert res.get("_normalized_sequences")
     assert len(calls) >= 3
+

@@ -1,6 +1,4 @@
-import types
-import psycopg2
-import builtins
+﻿import types
 from backend.scripts import etl
 
 
@@ -79,3 +77,4 @@ def test_etl_uses_on_conflict(monkeypatch):
     assert found_on_conflict
     # processed flag updates should have been attempted and function returns inserted count (approx)
     assert isinstance(count, int)
+

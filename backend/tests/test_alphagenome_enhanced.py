@@ -1,5 +1,4 @@
-import types
-import time
+﻿import types
 import httpx
 import pytest
 from backend.app.alphagenome import AlphaGenomeClient
@@ -60,3 +59,4 @@ def test_fetch_gene_fails_after_retries(monkeypatch):
     monkeypatch.setattr(client, "client", types.SimpleNamespace(get=always_fail))
     with pytest.raises(httpx.RequestError):
         client.fetch_gene("BRCA1")
+
