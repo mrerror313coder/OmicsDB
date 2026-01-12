@@ -123,12 +123,18 @@ class AlphaGenomeClient:
                 try:
                     import asyncio
 
-                    loop = asyncio.get_event_loop()
                     coro = db.insert_raw_log("alphagenome", query, data)
-                    if loop.is_running():
+                    try:
+                        loop = asyncio.get_running_loop()
+                    except RuntimeError:
+                        loop = None
+
+                    if loop and loop.is_running():
+                        # schedule it on the existing loop
                         asyncio.create_task(coro)
                     else:
-                        loop.run_until_complete(coro)
+                        # no running loop available; run synchronously
+                        asyncio.run(coro)
                 except Exception as e:
                     logger.warning("Failed to insert raw log to DB: %s", e)
 

@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "omicsdb.fullname" . }}-migrations
+  labels:
+    app.kubernetes.io/name: {{ include "omicsdb.name" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  annotations:
+    "helm.sh/hook": "pre-upgrade,post-upgrade,post-install"
+    "helm.sh/hook-delete-policy": "hook-succeeded,hook-failed"
+    "helm.sh/hook-weight": "0"
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit | default 1 }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "omicsdb.name" . }}
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrations
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+{{- if .Values.env.POSTGRES_URI }}
+            - name: POSTGRES_URI
+              value: "{{ .Values.env.POSTGRES_URI }}"
+{{- else if .Values.envSecret.name }}
+            - name: POSTGRES_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.envSecret.name }}
+                  key: {{ .Values.envSecret.postgresKey | default "POSTGRES_URI" }}
+{{- end }}
+{{- if .Values.env.MONGODB_URI }}
+            - name: MONGODB_URI
+              value: "{{ .Values.env.MONGODB_URI }}"
+{{- else if .Values.envSecret.name }}
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.envSecret.name }}
+                  key: {{ .Values.envSecret.mongodbKey | default "MONGODB_URI" }}
+{{- end }}
+          command: ["/bin/sh", "-c", "python backend/scripts/setup_db.py"]

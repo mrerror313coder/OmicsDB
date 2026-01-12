@@ -1,0 +1,6 @@
+apiVersion: v2
+name: omicsdb
+description: A Helm chart for deploying OmicsDB backend
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

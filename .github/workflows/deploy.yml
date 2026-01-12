@@ -1,0 +1,55 @@
+name: Deploy (manual)
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v3
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Decode kubeconfig
+        env:
+          KUBE_CONFIG_B64: ${{ secrets.KUBE_CONFIG_B64 }}
+        run: |
+          echo "$KUBE_CONFIG_B64" | base64 --decode > kubeconfig
+          mkdir -p $HOME/.kube
+          mv kubeconfig $HOME/.kube/config
+
+      - name: Deploy Helm chart
+        env:
+          IMAGE_REPO: ghcr.io/${{ github.repository_owner }}/${{ github.event.repository.name }}
+        run: |
+          helm upgrade --install omicsdb charts/omicsdb -f charts/omicsdb/values.yaml --set image.repository=$IMAGE_REPO --wait
+
+      - name: Run Helm test (migrations smoke test)
+        run: |
+          set -e
+          helm test omicsdb --timeout 120s
+
+      - name: Collect test Job logs on failure
+        if: failure()
+        run: |
+          echo "Collecting logs from test job"
+          JOB_NAME=$(kubectl get jobs -l job-name -o jsonpath='{.items[*].metadata.name}' || true)
+          echo "Jobs: $JOB_NAME"
+          for j in $(kubectl get jobs -l app.kubernetes.io/name=omicsdb -o jsonpath='{.items[*].metadata.name}'); do
+            echo "Logs for $j:";
+            POD=$(kubectl get pods -l job-name=$j -o jsonpath='{.items[0].metadata.name}' || true)
+            if [ -n "$POD" ]; then
+              kubectl logs $POD || true
+            fi
+          done
+
+      - name: Run smoke test
+        run: |
+          kubectl wait --for=condition=available --timeout=120s deployment/$(kubectl get deploy -l app.kubernetes.io/name=omicsdb -o jsonpath='{.items[0].metadata.name}')
+          POD=$(kubectl get pods -l app.kubernetes.io/name=omicsdb -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec $POD -- curl -fsS http://localhost:8000/health || (kubectl logs $POD && exit 1)

@@ -1,5 +1,5 @@
 import os
-from typing import List, Optional, Dict, Any
+from typing import Optional, Dict, Any
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
@@ -30,8 +30,9 @@ def list_genes(page: int = 1, page_size: int = 20, query: Optional[str] = None, 
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute(f"SELECT COUNT(*) FROM genes {where_sql}", tuple(params))
             total = cur.fetchone()["count"]
+            select_cols = "id, query, seq_id, sequence, gc_content, length"
             cur.execute(
-                f"SELECT id, query, seq_id, sequence, gc_content, length FROM genes {where_sql} ORDER BY id DESC LIMIT %s OFFSET %s",
+                f"SELECT {select_cols} FROM genes {where_sql} ORDER BY id DESC LIMIT %s OFFSET %s",
                 tuple(params) + (page_size, offset),
             )
             rows = cur.fetchall()

@@ -1,0 +1,44 @@
+replicaCount: 1
+
+image:
+  repository: ghcr.io/<OWNER>/<REPO>/backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources: {}
+
+env:
+  POSTGRES_URI: ""
+  MONGODB_URI: ""
+  NEO4J_URI: ""
+  NEO4J_USER: ""
+  NEO4J_PASSWORD: ""
+  JWT_SECRET: ""
+
+# Optionally provide a Kubernetes secret name and key mappings instead of embedding
+# sensitive values above. If `envSecret.name` is set, the chart will read the
+# POSTGRES_URI/MONGODB_URI/NEO4J_* values from the specified secret.
+envSecret:
+  name: ""
+  postgresKey: POSTGRES_URI
+  mongodbKey: MONGODB_URI
+  neo4jUserKey: NEO4J_USER
+  neo4jPasswordKey: NEO4J_PASSWORD
+  jwtKey: jwt
+
+migrations:
+  enabled: true
+  # Job backoff limit
+  backoffLimit: 1
+
+ingress:
+  enabled: false
+  hosts:
+    - host: omicsdb.local
+      paths:
+        - /
+  tls: []

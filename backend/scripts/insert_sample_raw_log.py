@@ -4,8 +4,8 @@ from pymongo import MongoClient
 MONGODB_URI = os.environ.get("MONGODB_URI", "mongodb://localhost:27017/omicsdb")
 
 mc = MongoClient(MONGODB_URI)
- db = mc.get_default_database()
- raw = db.get_collection("raw_logs")
+db = mc.get_default_database()
+raw = db.get_collection("raw_logs")
 
 sample1 = {
     "query": "BRCA1",
