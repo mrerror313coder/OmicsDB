@@ -164,15 +164,14 @@ async def insert_raw_log(source: str, query: str, payload: dict, meta: dict = No
 
 
 async def get_unprocessed_raw_logs(limit: int = 100):
-    """Yield up to `limit` raw logs that are unprocessed (no 'processed' flag).
-    Returns a list of documents."""
     coll = get_user_collection()
     if coll:
-        cursor = coll.database.get_collection("raw_logs").find({"processed": {"$ne": True}}).limit(limit)
+        collection = coll.database.get_collection("raw_logs")
+        cursor = collection.find({"processed": {"$ne": True}}).limit(limit)
         return [d async for d in cursor]
     async with _in_memory_lock:
         logs = _in_memory_users.get("__raw_logs__", [])
-        return [l for l in logs if not l.get("processed")]
+        return [log for log in logs if not log.get("processed")]
 
 
 async def mark_raw_log_processed(raw_id, processed_meta: dict = None):
@@ -180,12 +179,17 @@ async def mark_raw_log_processed(raw_id, processed_meta: dict = None):
     coll = get_user_collection()
     if coll:
         from bson import ObjectId
-        return await coll.database.get_collection("raw_logs").update_one({"_id": raw_id}, {"$set": {"processed": True, "processed_meta": processed_meta or {}}})
+        collection = coll.database.get_collection("raw_logs")
+        res = await collection.update_one(
+            {"_id": raw_id},
+            {"$set": {"processed": True, "processed_meta": processed_meta or {}}},
+        )
+        return res.modified_count > 0
     async with _in_memory_lock:
         logs = _in_memory_users.get("__raw_logs__", [])
-        for l in logs:
-            if str(l.get("_id")) == str(raw_id):
-                l["processed"] = True
-                l["processed_meta"] = processed_meta or {}
+        for log in logs:
+            if str(log.get("_id")) == str(raw_id):
+                log["processed"] = True
+                log["processed_meta"] = processed_meta or {}
                 return True
     return False
