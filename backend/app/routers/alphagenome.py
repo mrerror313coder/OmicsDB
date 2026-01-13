@@ -1,5 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query
-from typing import Optional
+﻿from fastapi import APIRouter, HTTPException, Query
 
 from ..alphagenome import client
 
@@ -13,3 +12,5 @@ async def fetch_gene(query: str = Query(..., min_length=1)):
         return {"status": "ok", "data": data}
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))
+
+

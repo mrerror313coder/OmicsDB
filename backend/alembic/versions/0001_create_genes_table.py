@@ -1,7 +1,7 @@
-"""create genes table
+﻿"""create genes table
 
 Revision ID: 0001_create_genes_table
-Revises: 
+Revises:
 Create Date: 2026-01-10 00:00:00.000000
 """
 from alembic import op
@@ -30,3 +30,6 @@ def upgrade():
 def downgrade():
     op.drop_index(op.f('ix_genes_seq_id'), table_name='genes')
     op.drop_table('genes')
+
+
+

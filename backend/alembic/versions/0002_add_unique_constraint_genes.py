@@ -21,3 +21,6 @@ def upgrade():
 def downgrade():
     op.drop_index('ux_genes_query_seqid_sequence', table_name='genes')
 
+
+
+

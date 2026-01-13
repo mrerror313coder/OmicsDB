@@ -60,3 +60,4 @@ def test_fetch_gene_fails_after_retries(monkeypatch):
     with pytest.raises(httpx.RequestError):
         client.fetch_gene("BRCA1")
 
+

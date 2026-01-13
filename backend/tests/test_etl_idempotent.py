@@ -78,3 +78,4 @@ def test_etl_uses_on_conflict(monkeypatch):
     # processed flag updates should have been attempted and function returns inserted count (approx)
     assert isinstance(count, int)
 
+

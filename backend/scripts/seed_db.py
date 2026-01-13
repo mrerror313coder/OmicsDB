@@ -1,4 +1,4 @@
-"""Seed the Postgres database with sample gene data for development/testing."""
+﻿"""Seed the Postgres database with sample gene data for development/testing."""
 import os
 import psycopg2
 
@@ -39,3 +39,6 @@ def seed(limit: int = 10):
 
 if __name__ == "__main__":
     seed()
+
+
+

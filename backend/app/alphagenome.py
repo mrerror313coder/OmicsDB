@@ -1,4 +1,4 @@
-import os
+﻿import os
 import time
 import logging
 import httpx
@@ -167,3 +167,6 @@ class AlphaGenomeClient:
 
 # Convenience instance
 client = AlphaGenomeClient()
+
+
+

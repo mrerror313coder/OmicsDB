@@ -1,4 +1,4 @@
-"""Run Alembic migrations programmatically using backend/alembic settings."""
+﻿"""Run Alembic migrations programmatically using backend/alembic settings."""
 import os
 from alembic import command
 from alembic.config import Config
@@ -15,3 +15,6 @@ def run_migrations():
 if __name__ == "__main__":
     run_migrations()
     print("Migrations applied")
+
+
+

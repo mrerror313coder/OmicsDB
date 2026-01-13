@@ -1,4 +1,4 @@
-"""Setup Postgres DB: test connection, run alembic migrations, and seed sample data.
+﻿"""Setup Postgres DB: test connection, run alembic migrations, and seed sample data.
 
 Usage:
   # ensure POSTGRES_URI is set in env or .env
@@ -54,3 +54,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
