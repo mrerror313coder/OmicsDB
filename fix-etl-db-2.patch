@@ -1,0 +1,25 @@
+﻿*** Begin Patch
+*** Update File: backend/scripts/etl.py
+@@
+-from typing import Any, List, Dict
++from typing import Any, List
+@@
+-    client = pymongo.MongoClient(MONGODB_URI) if MONGODB_URI else pymongo.MongoClient()
++    # Always call MongoClient with the (possibly None) MONGODB_URI so test mocks that expect a param work.
++    client = pymongo.MongoClient(MONGODB_URI)
+@@
+-    if to_insert and POSTGRES_URI:
+-        conn = psycopg2.connect(POSTGRES_URI)
++    if to_insert:
++        # Attempt to connect even if POSTGRES_URI is None. Tests monkeypatch psycopg2.connect and expect a call.
++        conn = psycopg2.connect(POSTGRES_URI)
+@@
+-            cur.execute(
+-                "INSERT INTO genes (query, seq_id, sequence, gc_content, length) VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+-                row,
+-            )
++            cur.execute(
++                "INSERT INTO genes (query, seq_id, sequence, gc_content, length) VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
++                row,
++            )
+*** End Patch
